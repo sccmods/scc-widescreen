@@ -230,6 +230,20 @@ float __cdecl Hook_Fov(float a, int w, int h) {
     return static_cast<float>(atan(tan(a * d2r) * 0.5625 * aspect) / d2r);
 }
 
+// The caller reads EAX again after the call (the game's function leaves it alone): keep it.
+__declspec(naked) void Thunk_Fov() {
+    __asm {
+        push eax
+        push dword ptr [esp + 16]
+        push dword ptr [esp + 16]
+        push dword ptr [esp + 16]
+        call Hook_Fov
+        add esp, 12
+        pop eax
+        ret
+    }
+}
+
 // ---------------------------------------------------------------------------------------------
 // Cinematic camera (camera mode step, thiscall(camera)); camera+0x28 = mode entity, +8 type (7 = cinematic)
 // ---------------------------------------------------------------------------------------------
@@ -737,7 +751,7 @@ void InstallExe() {
     if (CallIs(CALL_Fov, FN_Fov) &&
         CheckBytes(CALL_Fov - 19, "FF B0 DC 00 00 00 D9 45 28 FF B0 D8 00 00 00 51 D9 1C 24 E8") &&
         CheckBytes(FN_Fov, "55 8B EC F3 0F 2A 45 0C D9 45 08 F3 0F 2A 4D 10 F3 0F 5E C1") &&
-        RedirectCall(CALL_Fov, reinterpret_cast<void*>(&Hook_Fov)))
+        RedirectCall(CALL_Fov, reinterpret_cast<void*>(&Thunk_Fov)))
         Log("FOV hook installed (0x87C271)");
     else
         Log("Projection code differs; FOV left alone");
