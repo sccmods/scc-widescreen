@@ -469,13 +469,11 @@ void Spread(BYTE* movie, GViewport* vp) {
     ms.active = true;
 }
 
-// GViewport ctor at the two SetViewport sites (thiscall, 7 args). The naked stub saves esi (Flash manager)
-// and edi (movie) first.
+// GViewport ctor at the two SetViewport sites (thiscall, 7 args, edi = movie). The naked stubs run the
+// next hook in the chain (or the ctor) with edi intact, then this.
 BYTE* g_curMovie = nullptr;
-using GvpFn = void(__fastcall*)(void*, void*, int, int, int, int, int, int, DWORD);
 
-void __fastcall Hook_Viewport(GViewport* vp, void* edx, int bw, int bh, int l, int t, int w, int h, DWORD flags) {
-    reinterpret_cast<GvpFn>(FN_GViewport)(vp, edx, bw, bh, l, t, w, h, flags);
+void __cdecl AfterViewport(GViewport* vp) {
     BYTE* movie = g_curMovie;
     __try {
         UpdateSplit();
@@ -496,14 +494,29 @@ void __fastcall Hook_Viewport(GViewport* vp, void* edx, int bw, int bh, int l, i
 
 }  // namespace
 
-static void* s_hookViewport = reinterpret_cast<void*>(&Hook_Viewport);
+static void* s_nextVpLoop = reinterpret_cast<void*>(FN_GViewport);
+static void* s_nextVpOne = reinterpret_cast<void*>(FN_GViewport);
+static void* s_afterViewport = reinterpret_cast<void*>(&AfterViewport);
 
-__declspec(naked) static void Stub_Viewport() {
-    __asm {
-        mov g_curMovie, edi
-        jmp dword ptr [s_hookViewport]
+#define VIEWPORT_STUB(name, next)                                         \
+    __declspec(naked) static void name() {                                \
+        __asm { push ecx }                                                \
+        __asm { push dword ptr [esp + 0x20] }                             \
+        __asm { push dword ptr [esp + 0x20] }                             \
+        __asm { push dword ptr [esp + 0x20] }                             \
+        __asm { push dword ptr [esp + 0x20] }                             \
+        __asm { push dword ptr [esp + 0x20] }                             \
+        __asm { push dword ptr [esp + 0x20] }                             \
+        __asm { push dword ptr [esp + 0x20] }                             \
+        __asm { call dword ptr [next] }                                   \
+        __asm { mov g_curMovie, edi }                                     \
+        __asm { call dword ptr [s_afterViewport] }                        \
+        __asm { pop eax }                                                 \
+        __asm { ret 0x1C }                                                \
     }
-}
+VIEWPORT_STUB(Stub_VpLoop, s_nextVpLoop)
+VIEWPORT_STUB(Stub_VpOne, s_nextVpOne)
+#undef VIEWPORT_STUB
 
 namespace {
 
@@ -737,14 +750,15 @@ void InstallExe() {
         Log("Camera step code differs; no cutscene borders");
 
     {
-        bool a = CallIs(CALL_VpLoop, FN_GViewport) && CheckBytes(CALL_VpLoop - 3, "8D 4D C0 E8") &&
+        bool a = CheckBytes(CALL_VpLoop - 3, "8D 4D C0 E8") &&
                  CheckBytes(CALL_VpLoop + 5, "8B 4F 28 8B 01 8D 55 C0 52 FF 50 50");
-        bool b = CallIs(CALL_VpOne, FN_GViewport) && CheckBytes(CALL_VpOne - 3, "8D 4D C4 E8") &&
+        bool b = CheckBytes(CALL_VpOne - 3, "8D 4D C4 E8") &&
                  CheckBytes(CALL_VpOne + 5, "8B 4F 28 8B 01 6A 02 FF 50 58");
         bool locks = CheckBytes(FN_FlashLock, "56 57 33 FF 8B F1 FF B6 2C 01 00 00") &&
                      CheckBytes(FN_FlashUnlock, "FF B1 2C 01 00 00 FF 89 30 01 00 00");
-        if (a && b && locks && RedirectCall(CALL_VpLoop, reinterpret_cast<void*>(&Stub_Viewport)) &&
-            RedirectCall(CALL_VpOne, reinterpret_cast<void*>(&Stub_Viewport)))
+        if (a && b && locks &&
+            scc::ChainCall5(CALL_VpLoop, FN_GViewport, reinterpret_cast<void*>(&Stub_VpLoop), &s_nextVpLoop) > 0 &&
+            scc::ChainCall5(CALL_VpOne, FN_GViewport, reinterpret_cast<void*>(&Stub_VpOne), &s_nextVpOne) > 0)
             Log("HUD viewport hooks installed (0x858F12, 0x858FB8)");
         else
             Log("Flash viewport code differs; HUD stays in the 16:9 box");
