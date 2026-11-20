@@ -13,7 +13,6 @@ da=WIDESCREEN
 ru=ШИРОКИЙ ЭКРАН
 uk=ШИРОКИЙ ЕКРАН
 zh=宽屏
-ar=الشاشة العريضة
 
 en=HUD, cutscenes and videos fit any screen shape.
 fr=ATH, cinématiques et vidéos s'adaptent à tout format d'écran.
@@ -27,7 +26,6 @@ da=HUD, mellemsekvenser og videoer passer til ethvert skærmformat.
 ru=HUD, ролики и видео подстраиваются под любой формат экрана.
 uk=HUD, заставки й відео підлаштовуються під будь-які пропорції екрана.
 zh=HUD、过场和视频适配任意屏幕比例。
-ar=تتلاءم الواجهة والمشاهد السينمائية والفيديوهات مع أي شكل شاشة.
 
 en=ENABLE
 fr=ACTIVER
@@ -41,7 +39,6 @@ da=AKTIVÉR
 ru=ВКЛЮЧИТЬ
 uk=УВІМКНУТИ
 zh=启用
-ar=تفعيل
 
 en=Turns this mod's effect on.
 fr=Active l'effet de ce mod.
@@ -55,7 +52,6 @@ da=Slår moddens effekt til.
 ru=Включает эффект этого мода.
 uk=Вмикає дію цього моду.
 zh=开启此模组的效果。
-ar=يشغل تأثير هذا التعديل.
 
 en=HUD WIDTH
 fr=LARGEUR DE L'ATH
@@ -69,7 +65,6 @@ da=HUD-BREDDE
 ru=ШИРИНА HUD
 uk=ШИРИНА HUD
 zh=HUD 宽度
-ar=عرض الواجهة
 
 en=SCREEN EDGES
 fr=BORDS DE L'ÉCRAN
@@ -83,7 +78,6 @@ da=SKÆRMKANTER
 ru=КРАЯ ЭКРАНА
 uk=КРАЇ ЕКРАНА
 zh=屏幕边缘
-ar=حواف الشاشة
 
 en=32:9
 fr=32:9
@@ -97,7 +91,6 @@ da=32:9
 ru=32:9
 uk=32:9
 zh=32:9
-ar=32:9
 
 en=21:9
 fr=21:9
@@ -111,7 +104,6 @@ da=21:9
 ru=21:9
 uk=21:9
 zh=21:9
-ar=21:9
 
 en=16:9
 fr=16:9
@@ -125,7 +117,6 @@ da=16:9
 ru=16:9
 uk=16:9
 zh=16:9
-ar=16:9
 
 en=16:10
 fr=16:10
@@ -139,7 +130,6 @@ da=16:10
 ru=16:10
 uk=16:10
 zh=16:10
-ar=16:10
 
 en=4:3
 fr=4:3
@@ -153,7 +143,6 @@ da=4:3
 ru=4:3
 uk=4:3
 zh=4:3
-ar=4:3
 
 en=Where the HUD corners sit.
 fr=Position des coins de l'ATH.
@@ -167,7 +156,6 @@ da=Hvor HUD'ens hjørner sidder.
 ru=Где располагаются углы HUD.
 uk=Де розташовані кути HUD.
 zh=HUD 四角的位置。
-ar=موضع زوايا الواجهة.
 
 en=FULL-SCREEN EFFECTS
 fr=EFFETS PLEIN ÉCRAN
@@ -181,7 +169,6 @@ da=FULDSKÆRMSEFFEKTER
 ru=ЭФФЕКТЫ НА ВЕСЬ ЭКРАН
 uk=ПОВНОЕКРАННІ ЕФЕКТИ
 zh=全屏特效
-ar=مؤثرات ملء الشاشة
 
 en=Damage and flash effects cover the whole screen.
 fr=Les effets de dégâts et de flash couvrent tout l'écran.
@@ -195,7 +182,6 @@ da=Skade- og blitzeffekter dækker hele skærmen.
 ru=Эффекты урона и вспышек покрывают весь экран.
 uk=Ефекти поранення й спалахів займають увесь екран.
 zh=受伤和闪光特效覆盖整个屏幕。
-ar=تغطي مؤثرات الضرر والوميض الشاشة كلها.
 
 en=KEEP VIEW HEIGHT
 fr=GARDER LA HAUTEUR DE VUE
@@ -209,7 +195,6 @@ da=BEHOLD BILLEDHØJDE
 ru=СОХРАНЯТЬ ВЫСОТУ ОБЗОРА
 uk=ЗБЕРІГАТИ ВИСОТУ ОГЛЯДУ
 zh=保持视野高度
-ar=ثبات ارتفاع الرؤية
 
 en=16:10 and 4:3: same view height as 16:9.
 fr=16:10 et 4:3 : même hauteur de vue qu'en 16:9.
@@ -223,7 +208,6 @@ da=16:10 og 4:3: samme billedhøjde som 16:9.
 ru=16:10 и 4:3: та же высота обзора, что и в 16:9.
 uk=16:10 і 4:3: та сама висота огляду, що й у 16:9.
 zh=16:10 和 4:3：视野高度与 16:9 相同。
-ar=16:10 و 4:3: ارتفاع الرؤية نفسه كما في 16:9.
 
 en=CUTSCENE BARS
 fr=BANDES DES CINÉMATIQUES
@@ -237,7 +221,6 @@ da=SORTE BJÆLKER
 ru=ПОЛОСЫ В РОЛИКАХ
 uk=СМУГИ В ЗАСТАВКАХ
 zh=过场黑边
-ar=أشرطة المشاهد
 
 en=BOTH
 fr=LES DEUX
@@ -251,7 +234,6 @@ da=BEGGE
 ru=ВЕЗДЕ
 uk=СКРІЗЬ
 zh=全部
-ar=كلاهما
 
 en=TOP AND BOTTOM
 fr=HAUT ET BAS
@@ -265,7 +247,6 @@ da=TOP OG BUND
 ru=СВЕРХУ И СНИЗУ
 uk=ЗГОРИ Й ЗНИЗУ
 zh=上下
-ar=أعلى وأسفل
 
 en=SIDES
 fr=CÔTÉS
@@ -279,7 +260,6 @@ da=SIDER
 ru=ПО БОКАМ
 uk=З БОКІВ
 zh=两侧
-ar=الجانبان
 
 en=OFF
 fr=DÉSACTIVÉ
@@ -293,7 +273,6 @@ da=FRA
 ru=ВЫКЛ
 uk=ВИМКНЕНО
 zh=关闭
-ar=إيقاف
 
 en=Black bars keep cutscenes 16:9.
 fr=Des bandes noires gardent les cinématiques en 16:9.
@@ -307,7 +286,6 @@ da=Sorte bjælker holder mellemsekvenser i 16:9.
 ru=Черные полосы сохраняют формат роликов 16:9.
 uk=Чорні смуги зберігають заставки в 16:9.
 zh=黑边使过场保持 16:9。
-ar=الأشرطة السوداء تبقي المشاهد السينمائية بنسبة 16:9.
 
 en=VIDEO SHAPE
 fr=FORMAT DES VIDÉOS
@@ -321,7 +299,6 @@ da=VIDEOFORMAT
 ru=ФОРМАТ ВИДЕО
 uk=ПРОПОРЦІЇ ВІДЕО
 zh=视频比例
-ar=شكل الفيديو
 
 en=Videos are not stretched.
 fr=Les vidéos ne sont pas étirées.
@@ -335,4 +312,3 @@ da=Videoer strækkes ikke.
 ru=Видео не растягиваются.
 uk=Відео не розтягуються.
 zh=视频不被拉伸。
-ar=لا تمط الفيديوهات.
