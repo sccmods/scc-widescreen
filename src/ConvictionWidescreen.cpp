@@ -1,4 +1,5 @@
-// ConvictionWidescreen - Ultimate ASI Loader plugin for Splinter Cell: Conviction (PC, Conviction_game.exe 1.04).
+// ConvictionWidescreen - Ultimate ASI Loader plugin for Splinter Cell: Conviction (PC, Conviction_game.exe
+// retail 1.04 and Ubisoft Connect 2015; addresses in comments are retail).
 // HUD, PiP, cutscenes and videos for any screen shape (16:9, 16:10, 21:9, 32:9, 4:3). View only: nothing here
 // touches the co-op simulation. Design and addresses in notes\widescreen.md.
 //
@@ -41,23 +42,27 @@ using scc::WaitModuleReady;
 namespace {
 
 // ---------------------------------------------------------------------------------------------
-// Addresses (retail 1.04)
+// Addresses (retail 1.04, Ubisoft Connect 2015; 0 on any other build). Struct offsets and the
+// LeadD3DRender RVAs are the same in both builds.
 // ---------------------------------------------------------------------------------------------
-constexpr DWORD kTimestamp = 0x4BF6EA5E, kImageSize = 0x1121000;
-constexpr DWORD kRenderStamp = 0x4C097A39;
-
-constexpr DWORD FN_GetEngine = 0x00792C63;
-constexpr DWORD G_Device = 0x014291C8;           // UD3DRenderDevice*
-constexpr DWORD CALL_SetupMM = 0x0046ED4D, FN_SetupMM = 0x0046E1DF;
-constexpr DWORD SITE_FsAspect = 0x0046E582;      // jz in the fullscreen aspect setup 0x46E571
-constexpr DWORD CALL_Fov = 0x0087C271, FN_Fov = 0x0087B6B6;
-constexpr DWORD CALL_PipRemap = 0x00789E1A, FN_IsMultiMon = 0x00787857;
-constexpr DWORD VT_PipHidden = 0x010A9A18, FN_PipHidden = 0x0076BF34;
-constexpr DWORD VT_PipShown = 0x010A9A1C, FN_PipShown = 0x0076C0D3;
-constexpr DWORD CALL_VpLoop = 0x00858F12, CALL_VpOne = 0x00858FB8, FN_GViewport = 0x00858264;
-constexpr DWORD FN_FlashLock = 0x0085830D, FN_FlashUnlock = 0x00858342;
-constexpr DWORD CALL_CamStep = 0x005BA5A4, FN_CamStep = 0x005B32D0;
-constexpr DWORD CALL_BootDraw = 0x00411B5D, FN_BootDraw = 0x004117DC;
+using scc::VA;
+const DWORD FN_GetEngine = VA(0x00792C63, 0x00792ECC);
+const DWORD G_Device = VA(0x014291C8, 0x0142A288);           // UD3DRenderDevice*
+const DWORD CALL_SetupMM = VA(0x0046ED4D, 0x0046F301), FN_SetupMM = VA(0x0046E1DF, 0x0046E78E);
+const DWORD SITE_FsAspect = VA(0x0046E582, 0x0046EB31);      // jz in the fullscreen aspect setup 0x46E571
+const DWORD CALL_Fov = VA(0x0087C271, 0x0087C16B), FN_Fov = VA(0x0087B6B6, 0x0087B5B0);
+const DWORD CALL_PipRemap = VA(0x00789E1A, 0x0078A0E0), FN_IsMultiMon = VA(0x00787857, 0x00787B67);
+const DWORD VT_PipHidden = VA(0x010A9A18, 0x010A9A70), FN_PipHidden = VA(0x0076BF34, 0x0076C288);
+const DWORD VT_PipShown = VA(0x010A9A1C, 0x010A9A74), FN_PipShown = VA(0x0076C0D3, 0x0076C427);
+const DWORD CALL_VpLoop = VA(0x00858F12, 0x0085917F), CALL_VpOne = VA(0x00858FB8, 0x00859225);
+const DWORD FN_GViewport = VA(0x00858264, 0x008584DA);
+const DWORD FN_FlashLock = VA(0x0085830D, 0x00858583), FN_FlashUnlock = VA(0x00858342, 0x008585B8);
+const DWORD CALL_CamStep = VA(0x005BA5A4, 0x005BA763), FN_CamStep = VA(0x005B32D0, 0x005B3484);
+const DWORD CALL_BootDraw = VA(0x00411B5D, 0x00411F3D), FN_BootDraw = VA(0x004117DC, 0x00411BBC);
+// Checked bytes that hold a global's address (fullscreen aspect setup; boot video caller)
+const bool kRetail = scc::GameBuild() == scc::BUILD_RETAIL;
+const char* const HEX_FsAspect = kRetail ? "74 73 39 3D 7C 21 3A 01 F3 0F 2A 86" : "74 73 39 3D 3C 32 3A 01 F3 0F 2A 86";
+const char* const HEX_BootCall = kRetail ? "FF 35 90 3D 38 01 E8" : "FF 35 10 4E 38 01 E8";
 
 constexpr DWORD RVA_FlashClip = 0x2620;          // cmp byte [eax+1F8h],bl ; je +2Eh
 constexpr DWORD RVA_VideoDraw = 0x3E5A;
@@ -96,10 +101,8 @@ bool RedirectCall(DWORD site, const void* fn) {
 }
 
 bool ExeOk() {
-    auto* dos = reinterpret_cast<IMAGE_DOS_HEADER*>(0x400000);
-    if (GetModuleHandleA(nullptr) != reinterpret_cast<HMODULE>(dos)) return false;
-    auto* nt = reinterpret_cast<IMAGE_NT_HEADERS*>(0x400000 + dos->e_lfanew);
-    return nt->FileHeader.TimeDateStamp == kTimestamp && nt->OptionalHeader.SizeOfImage == kImageSize;
+    if (GetModuleHandleA(nullptr) != reinterpret_cast<HMODULE>(0x400000)) return false;
+    return scc::GameBuild() != scc::BUILD_UNKNOWN;
 }
 
 float Clampf(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
@@ -658,10 +661,12 @@ void __fastcall Hook_VideoDraw(BYTE* r, void* edx, float* q) {
 
 bool InstallRender(HMODULE m) {
     BYTE* base = reinterpret_cast<BYTE*>(m);
-    auto nt = reinterpret_cast<const IMAGE_NT_HEADERS*>(base + reinterpret_cast<const IMAGE_DOS_HEADER*>(base)->e_lfanew);
-    if (nt->FileHeader.TimeDateStamp != kRenderStamp)
-        Log("LeadD3DRender.dll timestamp %08lX (expected %08lX); relying on byte checks", nt->FileHeader.TimeDateStamp,
-            kRenderStamp);
+    int rb = scc::RenderBuild(m);
+    if (!rb) {
+        Log("LeadD3DRender.dll is an unknown build; Flash pass and in-game videos left alone");
+        return false;
+    }
+    Log("LeadD3DRender.dll: %s", scc::BuildName(rb));
     DWORD b = reinterpret_cast<DWORD>(base);
     bool any = false;
 
@@ -729,13 +734,16 @@ void InstallExe() {
     scc::PatchLock lock;
     // HUD box: multi-monitor setup + fullscreen aspect + generic viewport remap.
     if (CallIs(CALL_SetupMM, FN_SetupMM) && CheckBytes(FN_SetupMM, "55 8B EC 83 EC 20 53 56 8B F1 8B 86 D4 00 00 00 33 DB") &&
-        CheckBytes(SITE_FsAspect, "74 73 39 3D 7C 21 3A 01 F3 0F 2A 86") && CallIs(CALL_PipRemap, FN_IsMultiMon) &&
+        CheckBytes(SITE_FsAspect, HEX_FsAspect) && CallIs(CALL_PipRemap, FN_IsMultiMon) &&
         CheckBytes(CALL_PipRemap + 5, "3B C3 89 45 3C 0F 84")) {
         const BYTE jmp = 0xEB, noRemap[5] = {0x33, 0xC0, 0x90, 0x90, 0x90};  // xor eax,eax
         bool ok = RedirectCall(CALL_SetupMM, reinterpret_cast<void*>(&Hook_SetupMM)) &&
                   WriteCodeAtomic(SITE_FsAspect, &jmp, 1) && WriteCodeAtomic(CALL_PipRemap, noRemap, 5);
-        Log(ok ? "HUD box hooks installed (SetupMM 0x46ED4D, fullscreen aspect 0x46E582, viewport remap 0x789E1A)"
-               : "HUD box patch failed");
+        if (ok)
+            Log("HUD box hooks installed (SetupMM 0x%lX, fullscreen aspect 0x%lX, viewport remap 0x%lX)", CALL_SetupMM,
+                SITE_FsAspect, CALL_PipRemap);
+        else
+            Log("HUD box patch failed");
         if (ok && SlotIs(VT_PipHidden, FN_PipHidden) && SlotIs(VT_PipShown, FN_PipShown) &&
             CheckBytes(FN_PipShown, "55 8B EC 51 51 53 56 57 8B F1 E8") &&
             CheckBytes(FN_PipHidden, "55 8B EC 51 51 53 56 57 8B F1 E8") &&
@@ -752,14 +760,14 @@ void InstallExe() {
         CheckBytes(CALL_Fov - 19, "FF B0 DC 00 00 00 D9 45 28 FF B0 D8 00 00 00 51 D9 1C 24 E8") &&
         CheckBytes(FN_Fov, "55 8B EC F3 0F 2A 45 0C D9 45 08 F3 0F 2A 4D 10 F3 0F 5E C1") &&
         RedirectCall(CALL_Fov, reinterpret_cast<void*>(&Thunk_Fov)))
-        Log("FOV hook installed (0x87C271)");
+        Log("FOV hook installed (0x%lX)", CALL_Fov);
     else
         Log("Projection code differs; FOV left alone");
 
     if (CallIs(CALL_CamStep, FN_CamStep) && CheckBytes(CALL_CamStep - 2, "8B CB E8") &&
         CheckBytes(FN_CamStep, "55 8B EC 83 EC 1C 53 8B D9 8B 4B 28 8B 01 FF 90 B4 00 00 00 83 F8 01") &&
         RedirectCall(CALL_CamStep, reinterpret_cast<void*>(&Hook_CamStep)))
-        Log("Cinematic camera hook installed (0x5BA5A4)");
+        Log("Cinematic camera hook installed (0x%lX)", CALL_CamStep);
     else
         Log("Camera step code differs; no cutscene borders");
 
@@ -773,15 +781,15 @@ void InstallExe() {
         if (a && b && locks &&
             scc::ChainCall5(CALL_VpLoop, FN_GViewport, reinterpret_cast<void*>(&Stub_VpLoop), &s_nextVpLoop) > 0 &&
             scc::ChainCall5(CALL_VpOne, FN_GViewport, reinterpret_cast<void*>(&Stub_VpOne), &s_nextVpOne) > 0)
-            Log("HUD viewport hooks installed (0x858F12, 0x858FB8)");
+            Log("HUD viewport hooks installed (0x%lX, 0x%lX)", CALL_VpLoop, CALL_VpOne);
         else
             Log("Flash viewport code differs; HUD stays in the 16:9 box");
     }
 
-    if (CallIs(CALL_BootDraw, FN_BootDraw) && CheckBytes(CALL_BootDraw - 6, "FF 35 90 3D 38 01 E8") &&
+    if (CallIs(CALL_BootDraw, FN_BootDraw) && CheckBytes(CALL_BootDraw - 6, HEX_BootCall) &&
         CheckBytes(FN_BootDraw, "55 8B EC F3 0F 10 4D 28 83 EC 70 53 56 57 8B 7D 2C 85 FF 74 05") &&
         RedirectCall(CALL_BootDraw, reinterpret_cast<void*>(&Hook_BootDraw)))
-        Log("Boot video hook installed (0x411B5D)");
+        Log("Boot video hook installed (0x%lX)", CALL_BootDraw);
     else
         Log("Boot video code differs; boot videos left alone");
 }
@@ -804,7 +812,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
     snprintf(g_ini, sizeof(g_ini), "%s\\ConvictionWidescreen.ini", g_dir);
     if (!scc::IsGameProcess()) return TRUE;
     if (GetPrivateProfileIntA("MAIN", "Log", 1, g_ini) != 0) g_log = OpenLog(g_dir, "ConvictionWidescreen");
-    Log("ConvictionWidescreen loaded");
+    Log("ConvictionWidescreen loaded (game build: %s)", scc::BuildName(scc::GameBuild()));
     if (GetPrivateProfileIntA("Widescreen", "Enable", 1, g_ini) == 0) {
         Log("Enable=0: nothing installed");
         return TRUE;
@@ -814,7 +822,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
         return TRUE;
     }
     if (!ExeOk()) {
-        Log("Not retail Conviction_game.exe 1.04; nothing installed");
+        Log("Conviction_game.exe is not retail 1.04 or Ubisoft Connect 2015; nothing installed");
         return TRUE;
     }
     IniTime(&g_iniTime);
