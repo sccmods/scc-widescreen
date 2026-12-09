@@ -14,8 +14,8 @@
 //               is no longer clipped to the HUD rect.
 //   Videos      boot/loading videos (0x411B5D) and in-game videos (LeadD3DRender +0x3E5A) keep their aspect.
 //
-// Steps aside when another installed mod does widescreen. In split screen (two viewports) the HUD box is
-// switched off and FOV / bars / HUD spread pass through, so the split layout stays the game's own.
+// In split screen (two viewports) the HUD box is switched off and FOV / bars / HUD spread pass through,
+// so the split layout stays the game's own.
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -815,10 +815,6 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
     Log("ConvictionWidescreen loaded (game build: %s)", scc::BuildName(scc::GameBuild()));
     if (GetPrivateProfileIntA("Widescreen", "Enable", 1, g_ini) == 0) {
         Log("Enable=0: nothing installed");
-        return TRUE;
-    }
-    if (const char* other = scc::DoneByOther(scc::Job::Widescreen)) {
-        Log("%s does widescreen itself, this mod steps aside", other);
         return TRUE;
     }
     if (!ExeOk()) {
