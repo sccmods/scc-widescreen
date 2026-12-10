@@ -728,7 +728,7 @@ DWORD WINAPI Worker(LPVOID) {
 // ---------------------------------------------------------------------------------------------
 // Exe hooks
 // ---------------------------------------------------------------------------------------------
-bool SlotIs(DWORD vt, DWORD fn) { return *reinterpret_cast<const DWORD*>(vt) == fn; }
+bool SlotIs(DWORD vt, DWORD fn) { return vt && fn && *reinterpret_cast<const DWORD*>(vt) == fn; }
 
 void InstallExe() {
     scc::PatchLock lock;
